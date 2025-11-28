@@ -72,8 +72,7 @@ This project implements a Convolutional Neural Network (CNN) based system for de
 ## Dataset
 - The dataset is organized into `train`, `val`, and `test` directories under `plant_dataset`.
 - Each subdirectory contains folders for each class.
-- Source: PlantVillage dataset (subset).
-- Ensure the paths in the code match your local setup (e.g., `D:\project\plant_dataset` in the notebook).
+- Source: (https://www.kaggle.com/datasets/emmarex/plantdisease).
 
 ## Technologies Used
 - **Python**: Core language.
@@ -81,6 +80,7 @@ This project implements a Convolutional Neural Network (CNN) based system for de
 - **Flask**: Web framework for the application.
 - **Matplotlib/Seaborn**: For visualizations.
 - **Scikit-learn**: For evaluation metrics.
+
 
 
 
