@@ -29,7 +29,6 @@ This project implements a Convolutional Neural Network (CNN) based system for de
 1. Clone the repository:
    ```
    git clone https://github.com/your-username/Plant-Leaf-Disease-Detection-Using-Machine-Learning.git
-   cd Plant-Leaf-Disease-Detection-using-Machine-Learning
    ```
 
 2. Install the required packages:
@@ -82,5 +81,6 @@ This project implements a Convolutional Neural Network (CNN) based system for de
 - **Flask**: Web framework for the application.
 - **Matplotlib/Seaborn**: For visualizations.
 - **Scikit-learn**: For evaluation metrics.
+
 
 
