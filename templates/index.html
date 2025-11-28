@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plant Leaf Disease Detection</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('/static/leaf_background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: rgba(188 227 184 56);
+            padding: 2rem 3rem;
+            border-radius: 15px;
+            box-shadow: 0px -4px 25px 20px rgba(0, 0, 0, 0.25);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2e7d32;
+            margin-bottom: 1rem;
+            text-shadow: 1px 1px 2px #a8edea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h1 img.logo {
+            height: 50px;
+            width: 50px;
+            object-fit: contain;
+        }
+
+        input[type="file"] {
+            margin: 1rem 0;
+            padding: 0.5rem;
+            border-radius: 8px;
+            border: 1px solid #353434;
+            width: 95%;
+        }
+
+        button {
+            background-color: #388e3c;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #2e7d32;
+        }
+
+        .preview-result-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .image-preview {
+            flex: 1;
+            max-width: 200px;
+            text-align: center;
+        }
+
+        #uploaded-image {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+            display: none;
+            width: 100%;
+            height: auto;
+        }
+
+        #result-container {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #555;
+            min-width: 150px;
+            word-wrap: break-word;
+            align-content: center;
+        }
+
+        .result.error {
+            color: #d9534f;
+        }
+
+        @media (max-width: 600px) {
+            .preview-result-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .image-preview,
+            #result-container {
+                max-width: 100%;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>
+            <img src="{{ url_for('static', filename='leaf_detection_logo.jpeg') }}" alt="Logo" class="logo" />
+            Plant Leaf Disease Detection
+        </h1>
+        <form id="upload-form" enctype="multipart/form-data">
+            <input type="file" id="file-input" name="file" accept="image/png, image/jpeg" required />
+            <button type="submit">Predict</button>
+        </form>
+        <div class="preview-result-container">
+            <div class="image-preview">
+                <img id="uploaded-image" src="#" alt="Uploaded Image" />
+            </div>
+            <div id="result-container" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('upload-form');
+        const uploadedImage = document.getElementById('uploaded-image');
+        const fileInput = document.getElementById('file-input');
+
+        fileInput.addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    uploadedImage.src = e.target.result;
+                    uploadedImage.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+                document.getElementById('result-container').textContent = "";
+            } else {
+                uploadedImage.src = '#';
+                uploadedImage.style.display = 'none';
+                document.getElementById('result-container').textContent = "";
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const resultContainer = document.getElementById('result-container');
+            resultContainer.textContent = 'Predicting...';
+
+            if (!fileInput.files.length) {
+                resultContainer.textContent = 'Please select a file.';
+                resultContainer.classList.add('error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultContainer.classList.remove('error');
+                    resultContainer.textContent = `Prediction: ${data.class}`;
+                } else {
+                    resultContainer.classList.add('error');
+                    resultContainer.textContent = data.error || 'An error occurred during prediction.';
+                }
+            } catch (error) {
+                resultContainer.classList.add('error');
+                resultContainer.textContent = 'Failed to fetch prediction. Please try again.';
+            }
+        });
+    </script>
+</body>
+
+</html>
